@@ -1,45 +1,40 @@
-import AuthForm from "@/components/AuthForm";
 import { login } from "@/src/api/auth";
 import { useAuth } from "@/src/context/AuthContext";
+import { authStyles } from "@/src/styles/authStyles";
 import { useMutation } from "@tanstack/react-query";
 import { Link, router } from "expo-router";
 import { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function LoginScreen() {
-  const { setToken } = useAuth();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const { setToken } = useAuth();
 
   const { mutate, isPending } = useMutation({
     mutationKey: ["login"],
     mutationFn: () => login({ username: username.trim(), password }),
-    onSuccess: async (res: any) => {
-      const token =
-        res?.token ??
-        res?.accessToken ??
-        res?.data?.token ??
-        res?.data?.data?.token;
+    onSuccess: async (data: any) => {
+      console.log("LOGIN RESPONSE:", data);
+
+      const token = data?.data?.token ?? data?.token ?? data?.accessToken;
 
       if (!token) {
-        Alert.alert(
-          "Error",
-          "Login succeeded but token is missing in response."
-        );
+        Alert.alert("Error", "Login succeeded but token is missing");
         return;
       }
 
-      await setToken(token);
+      await setToken(String(token)); // ✅ أهم سطر
 
       Alert.alert("Success", "Logged in successfully");
       router.replace("/(tabs)");
     },
+
     onError: (err: any) => {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "Wrong username or password";
+        "Login failed. Please try again.";
       Alert.alert("Error", msg);
     },
   });
@@ -53,23 +48,40 @@ export default function LoginScreen() {
   };
 
   return (
-    <AuthForm
-      title="Login"
-      buttonText={isPending ? "Logging in..." : "Login"}
-      username={username}
-      password={password}
-      onUsernameChange={setUsername}
-      onPasswordChange={setPassword}
-      onSubmit={handleLogin}
-      loading={isPending}
-      footer={
-        <Link
-          href="/(auth)/register"
-          style={{ marginTop: 12, textAlign: "center", opacity: 0.7 }}
-        >
-          Go to Register
-        </Link>
-      }
-    />
+    <View style={authStyles.container}>
+      <Text style={authStyles.title}>Login</Text>
+
+      <TextInput
+        placeholder="Username"
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        editable={!isPending}
+        style={authStyles.input}
+      />
+
+      <TextInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        editable={!isPending}
+        style={authStyles.input}
+      />
+
+      <TouchableOpacity
+        onPress={handleLogin}
+        disabled={isPending}
+        style={[authStyles.button, isPending && authStyles.buttonDisabled]}
+      >
+        <Text style={authStyles.buttonText}>
+          {isPending ? "Logging in..." : "Login"}
+        </Text>
+      </TouchableOpacity>
+
+      <Link href="/(auth)/register" style={authStyles.link}>
+        Go to Register
+      </Link>
+    </View>
   );
 }

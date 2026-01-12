@@ -1,20 +1,18 @@
+import { AuthProvider } from "@/src/context/AuthContext";
+import { ThemeProvider } from "@/src/context/ThemeContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { useState } from "react";
+import React from "react";
 
-import { AuthProvider } from "@/src/context/AuthContext";
-
-export const unstable_settings = {
-  anchor: "(tabs)",
-};
+const queryClient = new QueryClient();
 
 export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient());
-
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <ThemeProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

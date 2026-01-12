@@ -1,25 +1,29 @@
-import AuthForm from "@/components/AuthForm";
 import { register } from "@/src/api/auth";
+import { useAuth } from "@/src/context/AuthContext";
+import { authStyles } from "@/src/styles/authStyles";
 import { useMutation } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { Link, router } from "expo-router";
 import { useState } from "react";
-import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
-import { useAuth } from "../../src/context/AuthContext"; // لو ما ضبط، استخدمي: "../.. /src/context/AuthContext" (بدون مسافة)
+import {
+  Alert,
+  Image,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function RegisterScreen() {
-  const { setHasAccountCreated } = useAuth();
-
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [imageUri, setImageUri] = useState<string | null>(null);
-
+  const { setHasAccountCreated } = useAuth();
   const { mutate, isPending } = useMutation({
     mutationKey: ["register"],
     mutationFn: async () => {
-      if (!imageUri) throw new Error("Please pick a profile picture.");
-      if (!username.trim() || !password.trim())
-        throw new Error("Please enter username and password.");
+      if (!imageUri) throw new Error("Missing image");
+      if (!username.trim() || !password.trim()) throw new Error("Missing info");
 
       const formData = new FormData();
       formData.append("username", username.trim());
@@ -38,14 +42,12 @@ export default function RegisterScreen() {
 
       return register(formData);
     },
-    onSuccess: (res: any) => {
-      console.log("REGISTER RESPONSE:", res);
-
+    onSuccess: () => {
       setHasAccountCreated(true);
-
-      Alert.alert("Success", "Account created!");
-      router.replace("/(tabs)");
+      Alert.alert("Success", "Account created! Please login.");
+      router.replace("/(auth)/login");
     },
+
     onError: (err: any) => {
       const msg =
         err?.response?.data?.message ||
@@ -71,12 +73,10 @@ export default function RegisterScreen() {
       quality: 0.7,
     });
 
-    if (!result.canceled) {
-      setImageUri(result.assets[0].uri);
-    }
+    if (!result.canceled) setImageUri(result.assets[0].uri);
   };
 
-  const handleRegister = () => {
+  const handleRegisterPress = () => {
     if (!username.trim() || !password.trim()) {
       Alert.alert("Missing info", "Please enter username and password.");
       return;
@@ -89,57 +89,54 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      <View style={{ padding: 20, paddingTop: 60 }}>
-        <TouchableOpacity
-          onPress={pickImage}
-          disabled={isPending}
-          style={{
-            borderWidth: 1,
-            padding: 12,
-            marginBottom: 12,
-            alignItems: "center",
-            borderRadius: 10,
-            opacity: isPending ? 0.6 : 1,
-          }}
-        >
-          <Text>
-            {imageUri ? "Change Profile Picture" : "Pick Profile Picture"}
-          </Text>
-        </TouchableOpacity>
+    <View style={authStyles.container}>
+      <Text style={authStyles.title}>Create Account</Text>
 
-        {imageUri && (
-          <Image
-            source={{ uri: imageUri }}
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: 60,
-              alignSelf: "center",
-              marginBottom: 10,
-            }}
-          />
-        )}
-      </View>
+      <TouchableOpacity
+        onPress={pickImage}
+        disabled={isPending}
+        style={authStyles.imageBtn}
+      >
+        <Text>
+          {imageUri ? "Change Profile Picture" : "Pick Profile Picture"}
+        </Text>
+      </TouchableOpacity>
 
-      <AuthForm
-        title="Register"
-        buttonText={isPending ? "Registering..." : "Register"}
-        username={username}
-        password={password}
-        onUsernameChange={setUsername}
-        onPasswordChange={setPassword}
-        onSubmit={handleRegister}
-        loading={isPending}
-        footer={
-          <Link
-            href="/(auth)/login"
-            style={{ marginTop: 12, textAlign: "center", opacity: 0.7 }}
-          >
-            Go to Login
-          </Link>
-        }
+      {imageUri && (
+        <Image source={{ uri: imageUri }} style={authStyles.avatar} />
+      )}
+
+      <TextInput
+        placeholder="Username"
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        editable={!isPending}
+        style={authStyles.input}
       />
+
+      <TextInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        editable={!isPending}
+        style={authStyles.input}
+      />
+
+      <TouchableOpacity
+        onPress={handleRegisterPress}
+        disabled={isPending}
+        style={[authStyles.button, isPending && authStyles.buttonDisabled]}
+      >
+        <Text style={authStyles.buttonText}>
+          {isPending ? "Registering..." : "Register"}
+        </Text>
+      </TouchableOpacity>
+
+      <Link href="/(auth)/login" style={authStyles.link}>
+        Go to Login
+      </Link>
     </View>
   );
 }

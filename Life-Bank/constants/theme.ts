@@ -5,25 +5,45 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorLight = '#2563eb'; // Modern blue
+const tintColorDark = '#3b82f6'; // Brighter blue for dark mode
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#1f2937',
+    textSecondary: '#6b7280',
+    background: '#ffffff',
+    backgroundSecondary: '#f9fafb',
+    card: '#ffffff',
+    border: '#e5e7eb',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#6b7280',
+    tabIconDefault: '#9ca3af',
     tabIconSelected: tintColorLight,
+    tabBarBackground: '#ffffff',
+    primary: '#2563eb',
+    primaryDark: '#1d4ed8',
+    success: '#10b981',
+    error: '#ef4444',
+    warning: '#f59e0b',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#f9fafb',
+    textSecondary: '#d1d5db',
+    background: '#111827',
+    backgroundSecondary: '#1f2937',
+    card: '#1f2937',
+    border: '#374151',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#9ca3af',
+    tabIconDefault: '#6b7280',
     tabIconSelected: tintColorDark,
+    tabBarBackground: '#1f2937',
+    primary: '#3b82f6',
+    primaryDark: '#2563eb',
+    success: '#10b981',
+    error: '#ef4444',
+    warning: '#f59e0b',
   },
 };
 

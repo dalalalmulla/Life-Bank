@@ -1,62 +1,93 @@
+import { Colors } from "@/constants/theme";
+import { useTheme } from "@/src/context/ThemeContext";
 import { Link } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useAuth } from "../../src/context/AuthContext";
 
 export default function HomeScreen() {
-  const { hasAccountCreated } = useAuth();
+  const { theme } = useTheme();
+  const colors = Colors[theme];
+  const styles = createStyles(colors);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Welcome</Text>
+      <View style={styles.content}>
+        <Text style={styles.title}>Welcome to Life Bank</Text>
+        <Text style={styles.subtitle}>Manage your finances with ease</Text>
 
-      <Link href="/(auth)/register" asChild>
-        <TouchableOpacity style={styles.btn}>
-          <Text style={styles.btnText}>Go to Register</Text>
-        </TouchableOpacity>
-      </Link>
+        <View style={styles.buttonContainer}>
+          <Link href="/(auth)/register" asChild>
+            <TouchableOpacity style={styles.btn}>
+              <Text style={styles.btnText}>Create Account</Text>
+            </TouchableOpacity>
+          </Link>
 
-      <Link href="/(auth)/login" asChild>
-        <TouchableOpacity
-          style={[styles.btn, !hasAccountCreated && styles.btnDisabled]}
-          disabled={!hasAccountCreated}
-        >
-          <Text style={styles.btnText}>Go to Login</Text>
-        </TouchableOpacity>
-      </Link>
-
-      {!hasAccountCreated && (
-        <Text style={styles.hint}>Create an account first to enable Login</Text>
-      )}
+          {/* ✅ Sign In دايم شغّال */}
+          <Link href="/(auth)/login" asChild>
+            <TouchableOpacity style={[styles.btn, styles.btnSecondary]}>
+              <Text style={[styles.btnText, styles.btnTextSecondary]}>
+                Sign In
+              </Text>
+            </TouchableOpacity>
+          </Link>
+        </View>
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    justifyContent: "center",
-  },
-  title: {
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  btn: {
-    backgroundColor: "black",
-    padding: 15,
-    alignItems: "center",
-    borderRadius: 10,
-    marginBottom: 12,
-  },
-  btnDisabled: {
-    opacity: 0.35,
-  },
-  btnText: {
-    color: "white",
-  },
-  hint: {
-    marginTop: 8,
-    opacity: 0.6,
-    textAlign: "center",
-  },
-});
+const createStyles = (colors: typeof Colors.light) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      padding: 24,
+      justifyContent: "center",
+    },
+    content: {
+      maxWidth: 400,
+      width: "100%",
+      alignSelf: "center",
+    },
+    title: {
+      fontSize: 32,
+      fontWeight: "800",
+      color: colors.text,
+      marginBottom: 12,
+      textAlign: "center",
+    },
+    subtitle: {
+      fontSize: 16,
+      color: colors.textSecondary,
+      marginBottom: 40,
+      textAlign: "center",
+    },
+    buttonContainer: {
+      gap: 12,
+    },
+    btn: {
+      backgroundColor: colors.primary,
+      padding: 16,
+      alignItems: "center",
+      borderRadius: 12,
+      shadowColor: colors.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 4,
+    },
+    btnSecondary: {
+      backgroundColor: "transparent",
+      borderWidth: 2,
+      borderColor: colors.primary,
+      shadowOpacity: 0,
+      elevation: 0,
+    },
+    btnText: {
+      color: "white",
+      fontSize: 16,
+      fontWeight: "700",
+    },
+    btnTextSecondary: {
+      color: colors.primary,
+    },
+  });

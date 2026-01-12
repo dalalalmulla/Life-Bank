@@ -24,3 +24,9 @@ export async function register(formData: FormData) {
   });
   return res.data;
 }
+export async function me(token: string) {
+  const res = await api.get("/api/auth/me", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return res.data;
+}
